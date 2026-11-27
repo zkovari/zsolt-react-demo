@@ -1,0 +1,27 @@
+name: Deploy to staging env
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  Deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: staging
+          fetch-depth: 0
+      - name: Pre-check source branch
+        run: |
+          if [[ "$GITHUB_REF" != "refs/heads/develop" ]]; then
+            echo "::error::Deployment to the staging environment must be initiated from the develop branch."
+            exit 1
+          fi
+      - name: Merge develop to staging
+        run: |
+          git fetch origin
+          git merge --ff-only origin/develop
+          git push origin staging
