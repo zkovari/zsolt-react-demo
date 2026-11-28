@@ -4,6 +4,7 @@ import electron from 'vite-plugin-electron/simple'
 
 export default defineConfig({
   plugins: [
+    react(),
     electron({
       main: {
         entry: 'electron/main.js',
@@ -11,7 +12,6 @@ export default defineConfig({
       preload: {
         input: 'electron/preload.js',
       }
-    }),
-    react()
+    })
   ],
 })
