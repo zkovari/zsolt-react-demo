@@ -12,7 +12,8 @@
     "lint": "oxlint",
     "preview": "vite preview",
     "electron:preview": "electron dist-electron/main.js",
-    "dist:mac": "electron-builder --mac dmg"
+    "dist:mac": "electron-builder --mac dmg",
+    "cordova": "cordova"
   },
   "build": {
     "appId": "com.zkovari.reactdemo",
@@ -27,6 +28,12 @@
       "target": "dmg"
     }
   },
+  "cordova": {
+    "platforms": [
+      "android",
+      "ios"
+    ]
+  },
   "dependencies": {
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
@@ -35,6 +42,9 @@
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.0",
+    "cordova": "^13.0.0",
+    "cordova-android": "^15.1.0",
+    "cordova-ios": "^8.2.0",
     "electron": "^45.5.0",
     "electron-builder": "^26.18.0",
     "oxlint": "^1.94.0",
