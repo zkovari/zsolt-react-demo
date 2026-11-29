@@ -13,6 +13,8 @@ dist-ssr
 dist-electron
 *.local
 release
+cordova/platforms
+cordova/www
 
 # Editor directories and files
 .vscode/*
