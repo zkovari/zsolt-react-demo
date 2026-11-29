@@ -12,8 +12,7 @@
     "lint": "oxlint",
     "preview": "vite preview",
     "electron:preview": "electron dist-electron/main.js",
-    "dist:mac": "electron-builder --mac dmg",
-    "cordova": "cordova"
+    "dist:mac": "electron-builder --mac dmg"
   },
   "build": {
     "appId": "com.zkovari.reactdemo",
