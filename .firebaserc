@@ -1,0 +1,10 @@
+{
+  "projects": {
+    "default": "zsoltdemodev",
+    "dev": "zsoltdemodev",
+    "staging": "zsoltdemostaging",
+    "prod": "zsoltdemoprod"
+  },
+  "targets": {},
+  "etags": {}
+}
