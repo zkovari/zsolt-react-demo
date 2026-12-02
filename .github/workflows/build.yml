@@ -1,0 +1,27 @@
+name: Build Electron apps
+
+on: [ push ]
+
+jobs:
+  gui_test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ macos-15 ]
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - uses: actions/checkout@v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Build
+        run: npm run build
+      - name: Distribution
+        run: npm run dist:mac
+      - uses: actions/upload-artifact@v4
+        with:
+          path: release/zsolt-react-demo-0.1.0-arm64.dmg
