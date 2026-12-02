@@ -2,8 +2,10 @@
   "name": "zsolt-react-demo",
   "private": true,
   "version": "0.1.0",
-  "author": "Zsolt Kovari",
-  "email": "zsolt@plotlyst.com",
+  "author": {
+    "name": "Zsolt Kovari",
+    "email": "zsolt@plotlyst.com"
+  },
   "description": "Zsolt React demo project",
   "type": "module",
   "main": "dist-electron/main.js",
@@ -28,7 +30,7 @@
       "target": "dmg"
     },
     "win": {
-      "icon": "public/icon.ico",
+      "icon": "public/demo-logo.ico",
       "target": "msi"
     },
     "linux": {
