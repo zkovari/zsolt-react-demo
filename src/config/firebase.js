@@ -2,13 +2,12 @@ import { initializeApp } from "firebase/app";
 
 
 const firebaseConfig = {
-    apiKey: "AIzaSyDHvLhdP3ByLrpWgPW6Fz2pHbsA1LFn8YI",
-    authDomain: "zsoltdemodev.firebaseapp.com",
-    databaseURL: "https://zsoltdemodev-default-rtdb.firebaseio.com",
-    projectId: "zsoltdemodev",
-    storageBucket: "zsoltdemodev.firebasestorage.app",
-    messagingSenderId: "1088245657350",
-    appId: "1:1088245657350:web:f6390dc7bca1bbff1b7887"
+    apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
+    authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
+    projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
+    storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
+    messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
+    appId: import.meta.env.VITE_FIREBASE_APP_ID,
 };
 
 export const firebaseApp = initializeApp(firebaseConfig);

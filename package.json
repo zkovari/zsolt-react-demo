@@ -11,10 +11,17 @@
   "main": "dist-electron/main.js",
   "scripts": {
     "dev": "vite",
+    "dev:staging": "vite --mode staging",
+    "dev:prod": "vite --mode production",
+    
     "build": "vite build",
+    "build:staging": "vite build --mode staging",
+    "build:prod": "vite build --mode production",
+    
     "lint": "oxlint",
     "preview": "vite preview",
     "electron:preview": "electron dist-electron/main.js",
+    
     "dist:mac": "electron-builder --mac dmg --config.mac.identity=null"
   },
   "build": {

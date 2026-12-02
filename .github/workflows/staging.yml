@@ -38,7 +38,7 @@ jobs:
       - name: Install dependencies
         run: npm ci
       - name: Build
-        run: npm run build
+        run: npm run build:prod
       - name: Distribution
         run: npx electron-builder --publish never
         env:
