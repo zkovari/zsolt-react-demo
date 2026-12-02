@@ -40,7 +40,7 @@ jobs:
             artifact_suffix: x64.dmg
           - os: ubuntu-26.04
             identifier: ubuntu
-            artifact_suffix: x64.deb
+            artifact_suffix: amd64.deb
           - os: windows-2025
             identifier: windows
             artifact_suffix: x64.msi
