@@ -1,6 +1,9 @@
 name: Build Electron Apps
 
-on: [ push ]
+on:
+  push:
+    branches:
+      - staging
 
 jobs:
   Prepare:
