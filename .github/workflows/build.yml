@@ -1,9 +1,33 @@
-name: Build Electron apps
+name: Build Electron Apps
 
 on: [ push ]
 
 jobs:
+  Prepare:
+    name: Prepare environment
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      nodejs: ${{ steps.nodejs.outputs.nodejs }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Extract application version
+        id: version
+        run: |
+          VER=$(node -p "require('./package.json').version")
+          echo "version=$VER" >> "$GITHUB_OUTPUT"
+          echo "Application version: $VER"
+      - name: Extract Node.js version
+        id: nodejs
+        run: |
+          NODE_VERSION=$(cat .nvmrc)
+          echo "nodejs=$NODE_VERSION" >> "$GITHUB_OUTPUT"
+          echo "Node.js version: $NODE_VERSION"
+
   Build:
+    name: Build (${{ matrix.os }})
+    needs: prepare
+    runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
@@ -16,29 +40,17 @@ jobs:
             artifact_suffix: .dmg
           - os: ubuntu-26.04
             identifier: ubuntu
-            artifact_suffix: .AppImage
+            artifact_suffix: .deb
           - os: windows-2025
             identifier: windows
-            artifact_suffix: .exe
-    runs-on: ${{ matrix.os }}
+            artifact_suffix: .msi
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v4
         with:
-          node-version: 26.13.1
+          node-version: ${{ needs.prepare.outputs.nodejs }}
           cache: npm
-      - if: matrix.os != 'windows-2025'
-        name: Extract application version
-        run: | 
-          VER=$(node -p "require('./package.json').version")
-          echo "VERSION=$VER" >> $GITHUB_ENV
-      - if: matrix.os == 'windows-2025'
-        name: Extract application version on Windows
-        shell: pwsh
-        run: |
-          $VER = node -p "require('./package.json').version"
-          "VERSION=$VER" >> $env:GITHUB_ENV
       - name: Install dependencies
         run: npm ci
       - name: Build
@@ -53,5 +65,28 @@ jobs:
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
       - uses: actions/upload-artifact@v4
         with:
-          name: zsolt-demo-${{ matrix.identifier }}
-          path: release/zsolt-react-demo-${{ env.VERSION }}${{ matrix.artifact_suffix }}
+          name: zsolt-react-demo-${{ matrix.identifier }}
+          path: release/zsolt-react-demo-${{ needs.prepare.outputs.version }}${{ matrix.artifact_suffix }}
+          if-no-files-found: error
+  
+  Upload:
+    name: Upload artifacts to a draft release
+    needs: [prepare, build]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: zsolt-react-demo-*
+          path: release
+          merge-multiple: true
+      - name: Create draft release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ needs.prepare.outputs.version }}
+          name: v${{ needs.prepare.outputs.version }}
+          draft: true
+          files: release/*
+          fail_on_unmatched_files: true
