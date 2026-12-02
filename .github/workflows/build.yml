@@ -34,16 +34,16 @@ jobs:
         include:
           - os: macos-15
             identifier: macos
-            artifact_suffix: -arm64.dmg
+            artifact_suffix: arm64.dmg
           - os: macos-15-intel
             identifier: macos-intel
-            artifact_suffix: .dmg
+            artifact_suffix: x64.dmg
           - os: ubuntu-26.04
             identifier: ubuntu
-            artifact_suffix: .deb
+            artifact_suffix: x64.deb
           - os: windows-2025
             identifier: windows
-            artifact_suffix: .msi
+            artifact_suffix: x64.msi
 
     steps:
       - uses: actions/checkout@v7
@@ -66,7 +66,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: zsolt-react-demo-${{ matrix.identifier }}
-          path: release/zsolt-react-demo-${{ needs.prepare.outputs.version }}${{ matrix.artifact_suffix }}
+          path: release/zsolt-react-demo-${{ needs.prepare.outputs.version }}-${{ matrix.artifact_suffix }}
           if-no-files-found: error
   
   Upload:

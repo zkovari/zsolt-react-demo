@@ -23,6 +23,7 @@
       "dist/**/*",
       "dist-electron/**/*"
     ],
+    "artifactName": "zsolt-react-demo-${version}-${arch}.${ext}",
     "directories": {
       "output": "release"
     },
