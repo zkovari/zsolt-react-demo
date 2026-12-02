@@ -7,7 +7,19 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ macos-15 ]
+        include:
+          - os: macos-15
+            identifier: macos
+            artifact_suffix: arm64.dmg
+          - os: macos-15-intel
+            identifier: macos-intel
+            artifact_suffix: x64.dmg
+          - os: ubuntu-26.04
+            identifier: ubuntu
+            artifact_suffix: x64.AppImage
+          - os: windows-2025
+            identifier: windows
+            artifact_suffix: x64.exe
     runs-on: ${{ matrix.os }}
 
     steps:
@@ -16,16 +28,23 @@ jobs:
         with:
           node-version: 26
           cache: npm
-      - name: Extract application version
+      - if: matrix.os != 'windows-2019'
+        name: Extract application version
         run: | 
           VER=$(node -p "require('./package.json').version")
           echo "VERSION=$VER" >> $GITHUB_ENV
+      - if: matrix.os == 'windows-2019'
+        name: Extract application version on Windows
+        shell: pwsh
+        run: |
+          $VER = node -p "require('./package.json').version"
+          "VERSION=$VER" >> $env:GITHUB_ENV
       - name: Install dependencies
         run: npm ci
       - name: Build
         run: npm run build
       - name: Distribution
-        run: npm run dist:mac -- --publish never
+        run: npx electron-builder --publish never
         env:
           CSC_LINK: ${{ secrets.MACOS_CERTIFICATE }}
           CSC_KEY_PASSWORD: ${{ secrets.MACOS_CERTIFICATE_PWD }}
@@ -34,5 +53,5 @@ jobs:
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
       - uses: actions/upload-artifact@v4
         with:
-          name: zsolt-demo-macos
-          path: release/zsolt-react-demo-${{ env.VERSION }}-arm64.dmg
+          name: zsolt-demo-${{ matrix.identifier }}
+          path: release/zsolt-react-demo-${{ env.VERSION }}-${{ matrix.artifact_suffix }}
