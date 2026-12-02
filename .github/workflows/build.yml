@@ -10,7 +10,7 @@ jobs:
         include:
           - os: macos-15
             identifier: macos
-            artifact_suffix: arm64.dmg
+            artifact_suffix: -arm64.dmg
           - os: macos-15-intel
             identifier: macos-intel
             artifact_suffix: .dmg
@@ -54,4 +54,4 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: zsolt-demo-${{ matrix.identifier }}
-          path: release/zsolt-react-demo-${{ env.VERSION }}-${{ matrix.artifact_suffix }}
+          path: release/zsolt-react-demo-${{ env.VERSION }}${{ matrix.artifact_suffix }}
