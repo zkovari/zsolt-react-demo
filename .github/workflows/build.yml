@@ -1,0 +1,30 @@
+name: Test
+
+on:
+  push:
+    branches-ignore:
+      - staging
+      - main
+
+jobs:
+  Prepare:
+    uses: ./.github/workflows/_prepare-env.yml
+  
+  Build:
+    name: Build on (${{ matrix.os }})
+    needs: prepare
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, ubuntu-26.04, windows-2025 ]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ needs.prepare.outputs.nodejs }}
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Build
+        run: npm run build
