@@ -26,6 +26,9 @@ jobs:
         run: npm run build
       - name: Distribution
         run: npm run dist:mac -- --publish never
+        env:
+          CSC_LINK: ${{ secrets.MACOS_CERTIFICATE }}
+          CSC_KEY_PASSWORD: ${{ secrets.MACOS_CERTIFICATE_PWD }}
       - uses: actions/upload-artifact@v4
         with:
           name: zsolt-demo-macos
