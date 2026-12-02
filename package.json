@@ -28,6 +28,7 @@
       "target": "dmg"
     },
     "win": {
+      "icon": "public/icon.ico",
       "target": "msi"
     },
     "linux": {
