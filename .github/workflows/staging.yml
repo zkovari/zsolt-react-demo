@@ -3,32 +3,14 @@ name: Build Electron Apps
 on:
   push:
     branches:
-      - staging
+      - feature/build-electron-on-ci
 
 jobs:
   Prepare:
-    name: Prepare environment
-    runs-on: ubuntu-latest
-    outputs:
-      version: ${{ steps.version.outputs.version }}
-      nodejs: ${{ steps.nodejs.outputs.nodejs }}
-    steps:
-      - uses: actions/checkout@v7
-      - name: Extract application version
-        id: version
-        run: |
-          VER=$(node -p "require('./package.json').version")
-          echo "version=$VER" >> "$GITHUB_OUTPUT"
-          echo "Application version: $VER"
-      - name: Extract Node.js version
-        id: nodejs
-        run: |
-          NODE_VERSION=$(cat .nvmrc)
-          echo "nodejs=$NODE_VERSION" >> "$GITHUB_OUTPUT"
-          echo "Node.js version: $NODE_VERSION"
+    uses: ./.github/workflows/prepare.yml
 
   Build:
-    name: Build (${{ matrix.os }})
+    name: Build on (${{ matrix.os }})
     needs: prepare
     runs-on: ${{ matrix.os }}
     strategy:
@@ -47,7 +29,6 @@ jobs:
           - os: windows-2025
             identifier: windows
             artifact_suffix: x64.msi
-
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v4
