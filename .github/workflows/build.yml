@@ -3,7 +3,7 @@ name: Build Electron apps
 on: [ push ]
 
 jobs:
-  gui_test:
+  Build:
     strategy:
       fail-fast: false
       matrix:
@@ -11,11 +11,15 @@ jobs:
     runs-on: ${{ matrix.os }}
 
     steps:
-      - uses: actions/checkout@v2
+      - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 26
           cache: npm
+      - name: Extract application version
+        run: | 
+          VER=$(node -p "require('./package.json').version")
+          echo "VERSION=$VER" >> $GITHUB_ENV
       - name: Install dependencies
         run: npm ci
       - name: Build
@@ -24,4 +28,5 @@ jobs:
         run: npm run dist:mac -- --publish never
       - uses: actions/upload-artifact@v4
         with:
-          path: release/zsolt-react-demo-0.1.0-arm64.dmg
+          name: zsolt-demo-macos
+          path: release/zsolt-react-demo-${{ env.VERSION }}-arm64.dmg
