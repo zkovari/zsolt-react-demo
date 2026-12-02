@@ -13,27 +13,27 @@ jobs:
             artifact_suffix: arm64.dmg
           - os: macos-15-intel
             identifier: macos-intel
-            artifact_suffix: x64.dmg
+            artifact_suffix: .dmg
           - os: ubuntu-26.04
             identifier: ubuntu
-            artifact_suffix: x64.AppImage
+            artifact_suffix: .AppImage
           - os: windows-2025
             identifier: windows
-            artifact_suffix: x64.exe
+            artifact_suffix: .exe
     runs-on: ${{ matrix.os }}
 
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 26
+          node-version: 26.13.1
           cache: npm
-      - if: matrix.os != 'windows-2019'
+      - if: matrix.os != 'windows-2025'
         name: Extract application version
         run: | 
           VER=$(node -p "require('./package.json').version")
           echo "VERSION=$VER" >> $GITHUB_ENV
-      - if: matrix.os == 'windows-2019'
+      - if: matrix.os == 'windows-2025'
         name: Extract application version on Windows
         shell: pwsh
         run: |
