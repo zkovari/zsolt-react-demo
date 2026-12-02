@@ -3,6 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "author": "Zsolt Kovari",
+  "email": "zsolt@plotlyst.com",
   "description": "Zsolt React demo project",
   "type": "module",
   "main": "dist-electron/main.js",
