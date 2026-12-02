@@ -1,6 +1,6 @@
 import { Button, LinearProgress, Stack, Typography } from "@mui/material";
-import Auth from "./features/auth/Auth";
 import { useAuth } from "./features/auth/authContext";
+import LandingPage from "./features/landing/LandingPage";
 import { logout } from "./features/auth/authService";
 
 export default function App() {
@@ -8,7 +8,9 @@ export default function App() {
 
   if (loading) return <LinearProgress aria-label="Loading…" />
 
-  if (!user) return <Auth />;
+  if (!user) return <LandingPage />;
+
+  // return user ? <WorkspacePage /> : <LandingPage />;
 
   return (
     <Stack spacing={2} alignItems="center" sx={{ mt: 8 }}>
@@ -20,4 +22,3 @@ export default function App() {
     </Stack>
   );
 }
-

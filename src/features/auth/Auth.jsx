@@ -4,10 +4,10 @@ import { login, register, getAuthErrorMessage } from "./authService";
 import { Alert, Box, Button, Card, CardContent, Stack, TextField, Typography } from "@mui/material";
 
 
-export default function Auth() {
+export default function Auth({ isLoginDefault = false }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [isLogin, setIslogin] = useState(false);
+  const [isLogin, setIslogin] = useState(isLoginDefault);
   const [error, setError] = useState('');
 
   async function handleSubmit(event) {
@@ -27,7 +27,6 @@ export default function Auth() {
 
   return (
     <Box sx={{
-      minHeight: "100vh",
       display: "flex",
       alignItems: "center",
       justifyContent: "center",
@@ -43,6 +42,7 @@ export default function Auth() {
               required
               label="Email"
               type="email"
+              autoFocus="true"
               value={email}
               onChange={(e) => {
                 setEmail(e.target.value);
