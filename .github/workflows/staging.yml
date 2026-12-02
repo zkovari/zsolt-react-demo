@@ -7,7 +7,7 @@ on:
 
 jobs:
   Prepare:
-    uses: ./.github/workflows/prepare.yml
+    uses: ./.github/workflows/_prepare-env.yml
 
   Build:
     name: Build on (${{ matrix.os }})
