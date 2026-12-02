@@ -3,7 +3,7 @@ name: Build Electron Apps
 on:
   push:
     branches:
-      - feature/build-electron-on-ci
+      - staging
 
 jobs:
   Prepare:
