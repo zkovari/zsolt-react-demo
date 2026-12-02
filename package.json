@@ -25,6 +25,12 @@
     },
     "mac": {
       "target": "dmg"
+    },
+    "win": {
+      "target": "msi"
+    },
+    "linux": {
+      "target": "deb"
     }
   },
   "dependencies": {
