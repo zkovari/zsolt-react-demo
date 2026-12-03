@@ -1,0 +1,5 @@
+appId: com.zkovari.reactdemo
+---
+- launchApp
+- tapOn: Getting started
+- takeScreenshot: Sign up
