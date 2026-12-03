@@ -2,7 +2,5 @@ appId: com.zkovari.reactdemo
 ---
 - launchApp
 - tapOn: Getting started
-- waitForAnimationToEnd:
-    timeout: 2000
 - assertVisible: "Email"
 - takeScreenshot: Sign up
