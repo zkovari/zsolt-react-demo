@@ -1,0 +1,6 @@
+appId: com.zkovari.reactdemo
+---
+- launchApp
+- tapOn: GETTING STARTED
+- assertVisible: "Email"
+- takeScreenshot: Sign up
