@@ -1,0 +1,191 @@
+---
+format_version: '26'
+default_step_lib_source: https://github.com/bitrise-io/bitrise-steplib.git
+project_type: cordova
+workflows:
+  Build_iOS:
+    steps:
+    - activate-ssh-key@4:
+        run_if: '{{getenv "SSH_RSA_PRIVATE_KEY" | ne ""}}'
+    - certificate-and-profile-installer@1: {}
+    - git-clone@8: {}
+    - restore-npm-cache@3: {}
+    - bundle::Extract_node_version: {}
+    - nvm@1:
+        inputs:
+        - node_version: "$NODE_VERSION"
+    - npm@3:
+        title: npm install
+        inputs:
+        - workdir: "$CORDOVA_WORK_DIR"
+        - command: ci
+    - bundle::Extract_app_version: {}
+    - generate-cordova-build-configuration@0:
+        inputs:
+        - development_team: "$APPLE_TEAM_ID"
+        - configuration: release
+        - code_sign_identity: 'Apple Distribution: Zsolt Kovari (W527JJ9SK4)'
+        - provisioning_profile: Zsolt React Demo App Store
+        - package_type: app-store
+    - script@1:
+        title: Build iOS
+        inputs:
+        - content: |-
+            #!/usr/bin/env bash
+            set -euxo pipefail
+
+            cp "$BITRISE_CORDOVA_BUILD_CONFIGURATION" cordova/build.json
+
+            npm run build
+            mkdir cordova/www
+            cp -R dist/ cordova/www
+            cd cordova
+            npx cordova prepare ios
+
+            npx cordova build ios --device --release
+    - deploy-to-bitrise-io@3.0:
+        is_always_run: false
+        inputs:
+        - deploy_path: cordova/platforms/ios/build/Release-iphoneos/ZsoltDemo.ipa
+        - is_compress: true
+        - zip_name: ZsoltDemo
+        - pipeline_intermediate_files: cordova/platforms/ios/build/Release-iphoneos/ZsoltDemo.ipa:BITRISE_IPA_PATH
+    - save-npm-cache@1: {}
+  Upload_artifacts:
+    steps:
+    - activate-ssh-key@4:
+        run_if: '{{getenv "SSH_RSA_PRIVATE_KEY" | ne ""}}'
+    - git-clone@8: {}
+    - bundle::Extract_app_version: {}
+    - pull-intermediate-files@1:
+        inputs:
+        - artifact_sources: Build_iOS
+    - script@1:
+        title: Install GitHub CLI
+        inputs:
+        - content: |-
+            #!/usr/bin/env bash
+            set -euxo pipefail
+
+            brew install gh
+    - script@1:
+        title: Upload artifact to GitHub release
+        inputs:
+        - content: |-
+            #!/usr/bin/env bash
+            set -exo pipefail
+
+            gh release upload "v$APP_VERSION" "$BITRISE_IPA_PATH" \
+              --clobber \
+              --repo "zkovari/zsolt-react-demo"
+  Build_iOS_Simulator:
+    steps:
+    - activate-ssh-key@4:
+        run_if: '{{getenv "SSH_RSA_PRIVATE_KEY" | ne ""}}'
+    - certificate-and-profile-installer@1: {}
+    - git-clone@8: {}
+    - restore-npm-cache@3: {}
+    - bundle::Extract_node_version: {}
+    - nvm@1:
+        inputs:
+        - node_version: "$NODE_VERSION"
+    - npm@3:
+        title: npm install
+        inputs:
+        - workdir: "$CORDOVA_WORK_DIR"
+        - command: ci
+    - script@1:
+        title: Build iOS Simulator
+        inputs:
+        - content: |-
+            #!/usr/bin/env bash
+            set -euxo pipefail
+
+            npm run build
+            mkdir cordova/www
+            cp -R dist/ cordova/www
+            cd cordova
+            npx cordova prepare ios
+
+            npx cordova build ios --emulator
+    - deploy-to-bitrise-io@3.0:
+        is_always_run: false
+        inputs:
+        - deploy_path: cordova/platforms/ios/build/Debug-iphonesimulator/ZsoltDemo.app
+        - is_compress: true
+        - zip_name: ZsoltDemo
+        - pipeline_intermediate_files: cordova/platforms/ios/build/Debug-iphonesimulator/ZsoltDemo.app:BITRISE_APP_PATH
+        - notify_user_groups: none
+    - save-npm-cache@1: {}
+  Test_iOS_Simulator:
+    steps:
+    - activate-ssh-key@4:
+        run_if: '{{getenv "SSH_RSA_PRIVATE_KEY" | ne ""}}'
+    - git-clone@8: {}
+    - pull-intermediate-files@1:
+        inputs:
+        - artifact_sources: Build_iOS_Simulator
+    - xcode-start-simulator@0:
+        inputs:
+        - destination: platform=iOS Simulator,name=iPhone 16
+    - maestro-test@1:
+        inputs:
+        - app_path: "$BITRISE_APP_PATH"
+    - deploy-to-bitrise-io@3: {}
+meta:
+  bitrise.io:
+    stack: osx-xcode-27.2.x
+app:
+  envs:
+  - CORDOVA_WORK_DIR: "."
+    opts:
+      is_expand: false
+  - CORDOVA_PLATFORM: ios,android
+    opts:
+      is_expand: false
+pipelines:
+  Build:
+    triggers:
+      push:
+      - branch: staging
+    workflows:
+      Build_iOS: {}
+      Upload_artifacts:
+        depends_on:
+        - Build_iOS
+  Test:
+    triggers:
+      push:
+      - branch: "*"
+    workflows:
+      Build_iOS_Simulator: {}
+      Test_iOS_Simulator:
+        depends_on:
+        - Build_iOS_Simulator
+step_bundles:
+  Extract_app_version:
+    steps:
+    - script@1:
+        title: Extract application version
+        inputs:
+        - content: |-
+            #!/usr/bin/env bash
+            set -euxo pipefail
+
+            APP_VERSION=$(node -p "require('./package.json').version")
+            envman add --key APP_VERSION --value "$APP_VERSION"
+
+            echo "App version: $APP_VERSION"
+  Extract_node_version:
+    steps:
+    - script@1:
+        title: Extract node.js version
+        inputs:
+        - content: |-
+            #!/usr/bin/env bash
+            set -euxo pipefail
+
+            NODE_VERSION=$(cat .nvmrc)
+            envman add --key NODE_VERSION --value "$NODE_VERSION"
+
+            echo "Node.js version: $NODE_VERSION"
