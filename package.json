@@ -18,6 +18,7 @@
     "build:staging": "vite build --mode staging",
     "build:prod": "vite build --mode production",
     
+    "cordova:init": "node scripts/init-cordova.js",
     "lint": "oxlint",
     "preview": "vite preview",
     "electron:preview": "electron dist-electron/main.js",
@@ -44,6 +45,10 @@
     "linux": {
       "target": "deb"
     }
+  },
+  "cordova": {
+    "displayName": "ZsoltDemo",
+    "platforms": ["android", "ios"]
   },
   "dependencies": {
     "@emotion/react": "^11.14.0",

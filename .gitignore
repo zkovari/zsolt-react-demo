@@ -15,6 +15,9 @@ dist-electron
 release
 cordova/platforms
 cordova/www
+# these two are generated during the build process
+cordova/config.xml
+cordova/package.json
 
 # Editor directories and files
 .vscode/*

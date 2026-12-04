@@ -34,6 +34,7 @@ workflows:
             #!/usr/bin/env bash
             set -euxo pipefail
 
+            npm run cordova:init
             cp "$BITRISE_CORDOVA_BUILD_CONFIGURATION" cordova/build.json
 
             npm run build
@@ -101,6 +102,7 @@ workflows:
             #!/usr/bin/env bash
             set -euxo pipefail
 
+            npm run cordova:init
             npm run build
             mkdir cordova/www
             cp -R dist/ cordova/www
