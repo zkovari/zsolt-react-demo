@@ -81,7 +81,6 @@ jobs:
           draft: true
       
   Build:
-    if: ${{ matrix.enabled }}
     name: Build on (${{ matrix.os }})
     needs: [Prepare, Init]
     runs-on: ${{ matrix.os }}
