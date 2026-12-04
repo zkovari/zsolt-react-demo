@@ -1,17 +1,89 @@
-name: Build Electron Apps
+name: Deploy to staging env
 
 on:
-  push:
-    branches:
-      - staging
+  workflow_dispatch:
+    inputs:
+      source:
+        description: "Choose how to build the staging branch: first merge from develop, merge from a commit on develop, or build staging directly."
+        required: true
+        default: "merge_develop"
+        type: choice
+        options:
+          - merge_develop
+          - staging
+          - commit
+      commit_hash:
+        description: "Commit SHA (only used in commit mode)"
+        type: string
+        required: false
+      
+      build_macos:
+        description: "Build macOS"
+        type: boolean
+        default: true
+
+      build_windows:
+        description: "Build Windows"
+        type: boolean
+        default: true
+
+      build_ubuntu:
+        description: "Build Ubuntu"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
 
 jobs:
   Prepare:
     uses: ./.github/workflows/_prepare-env.yml
 
-  Build:
-    name: Build on (${{ matrix.os }})
+  Init:
+    name: Prepare branch and draft release
+    runs-on: ubuntu-latest
     needs: Prepare
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: staging
+          fetch-depth: 0 # need full history for merging
+      - name: Merge develop to staging
+        if: ${{ inputs.source == 'merge_develop' }}
+        run: |
+          git fetch origin
+          git merge --ff-only origin/develop
+          git push origin staging
+      - name: Merge selected commit to staging
+        if: ${{ inputs.source == 'commit' }}
+        env:
+          COMMIT: ${{ inputs.commit_hash }}
+        run: |
+          git fetch origin
+
+          if [[ -z "$COMMIT" ]]; then
+            echo "::error::Commit SHA must be specified when 'commit' deployment type is selected."
+            exit 1
+          fi
+
+          if ! git merge-base --is-ancestor "$COMMIT" origin/develop; then
+            echo "::error::Specified commit is not part of the develop branch."
+            exit 1
+          fi
+
+          git merge --ff-only "$COMMIT"
+          git push origin staging
+      - name: Create draft release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ needs.prepare.outputs.version }}
+          name: v${{ needs.prepare.outputs.version }}
+          draft: true
+      
+  Build:
+    if: ${{ matrix.enabled }}
+    name: Build on (${{ matrix.os }})
+    needs: [Prepare, Init]
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -20,17 +92,23 @@ jobs:
           - os: macos-15
             identifier: macos
             artifact_suffix: arm64.dmg
+            enabled: ${{ inputs.build_macos }}
           - os: macos-15-intel
             identifier: macos-intel
             artifact_suffix: x64.dmg
+            enabled: ${{ inputs.build_macos }}
           - os: ubuntu-26.04
             identifier: ubuntu
             artifact_suffix: amd64.deb
+            enabled: ${{ inputs.build_ubuntu }}
           - os: windows-2025
             identifier: windows
             artifact_suffix: x64.msi
+            enabled: ${{ inputs.build_windows }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: staging
       - uses: actions/setup-node@v7
         with:
           node-version: ${{ needs.prepare.outputs.nodejs }}
@@ -38,8 +116,10 @@ jobs:
       - name: Install dependencies
         run: npm ci
       - name: Build
+        if: ${{ matrix.enabled }}
         run: npm run build:prod
       - name: Distribution
+        if: ${{ matrix.enabled }}
         run: npx electron-builder --publish never
         env:
           CSC_LINK: ${{ secrets.MACOS_CERTIFICATE }}
@@ -55,7 +135,7 @@ jobs:
   
   Upload:
     name: Upload artifacts to a draft release
-    needs: [prepare, build]
+    needs: [Prepare, Build]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -74,3 +154,5 @@ jobs:
           draft: true
           files: release/*
           fail_on_unmatched_files: true
+  
+
