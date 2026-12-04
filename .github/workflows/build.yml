@@ -12,7 +12,7 @@ jobs:
   
   Build:
     name: Build on (${{ matrix.os }})
-    needs: prepare
+    needs: Prepare
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false

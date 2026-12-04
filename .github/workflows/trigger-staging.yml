@@ -7,8 +7,12 @@ permissions:
   contents: write
 
 jobs:
+  Prepare:
+    uses: ./.github/workflows/_prepare-env.yml
+
   Deploy:
     runs-on: ubuntu-latest
+    needs: Prepare
     steps:
       - uses: actions/checkout@v4
         with:
@@ -25,3 +29,9 @@ jobs:
           git fetch origin
           git merge --ff-only origin/develop
           git push origin staging
+      - name: Create draft release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ needs.prepare.outputs.version }}
+          name: v${{ needs.prepare.outputs.version }}
+          draft: true
