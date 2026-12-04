@@ -12,7 +12,7 @@ const theme = createTheme({
           main: '#904684',
         },
         background: {
-          default: 'f8f9fa',
+          default: '#f8f9fa',
           paper: '#FcFcFc',
       },
       },
