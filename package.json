@@ -22,7 +22,8 @@
     "lint": "oxlint",
     "preview": "vite preview",
     "electron:preview": "electron dist-electron/main.js",
-    
+    "bump": "npm version minor --no-git-tag-version",
+    "bump:patch": "npm version patch --no-git-tag-version",
     "dist:mac": "electron-builder --mac dmg --config.mac.identity=null"
   },
   "build": {
