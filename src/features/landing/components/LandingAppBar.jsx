@@ -32,11 +32,9 @@ export default function LandingAppBar({ onSignIn, onSignUp }) {
         >
             <Container maxWidth="lg">
                 <StyledToolbar variant="dense" disableGutters>
-                    <Box sx={{ flexGrow: 1, display: 'flex', alignItems: 'center', px: 0 }}>
-                        <Button variant="text" size="small">
-                            ZsoltDemo
-                        </Button>
-                    </Box>
+                    <Button variant="text" size="small">
+                        ZsoltDemo
+                    </Button>
                     <Box
                         sx={{
                             display: 'flex',
