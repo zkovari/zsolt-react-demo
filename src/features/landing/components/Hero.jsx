@@ -32,7 +32,7 @@ export default function Hero({ onGetStarted }) {
                     sx={{ alignItems: 'center', width: { xs: '100%', sm: '70%' } }}
                 >
                     <Typography
-                        variant="h1"
+                        variant='h1'
                         sx={{
                             display: 'flex',
                             flexDirection: { xs: 'column', sm: 'row' },
@@ -42,8 +42,8 @@ export default function Hero({ onGetStarted }) {
                     >
                         Zsolt&nbsp;Kovari&nbsp;{' '}
                         <Typography
-                            component="span"
-                            variant="h1"
+                            component='span'
+                            variant='h1'
                             sx={(theme) => ({
                                 fontSize: 'inherit',
                                 color: 'primary.main',
@@ -67,9 +67,9 @@ export default function Hero({ onGetStarted }) {
                         iOS and Android versions packaged with Cordova, built on Bitrise.
                     </Typography>
                     <Button
-                        variant="contained"
-                        color="primary"
-                        size="large"
+                        variant='contained'
+                        color='primary'
+                        size='large'
                         sx={{ minWidth: 'fit-content' }}
                         onClick={onGetStarted}
                     >

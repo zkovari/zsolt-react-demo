@@ -1,7 +1,10 @@
 import { Button, LinearProgress, Stack, Typography } from "@mui/material";
 import { useAuth } from "./features/auth/authContext";
 import LandingPage from "./features/landing/LandingPage";
+import { Outlet } from 'react-router';
+
 import { logout } from "./features/auth/authService";
+import Navbar from "./components/Navbar";
 
 export default function App() {
   const { user, loading } = useAuth();
@@ -10,15 +13,12 @@ export default function App() {
 
   if (!user) return <LandingPage />;
 
-  // return user ? <WorkspacePage /> : <LandingPage />;
-
   return (
-    <Stack spacing={2} alignItems="center" sx={{ mt: 8 }}>
-      <Typography variant="h5">Welcome!</Typography>
-      <Typography>{user.email}</Typography>
-      <Button variant="contained" onClick={logout}>
-        Sign out
-      </Button>
-    </Stack>
+    <>
+      <Navbar />
+      <main>
+        <Outlet />
+      </main>
+    </>
   );
 }
