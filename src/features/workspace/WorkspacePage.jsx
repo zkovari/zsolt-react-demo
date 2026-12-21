@@ -1,5 +1,5 @@
-import { Box, Container, Divider, IconButton, Stack, Tooltip, Typography } from '@mui/material';
-import AddRoundedIcon from '@mui/icons-material/AddRounded';
+import { Box, Container, Divider, Fab, Stack, Tooltip, Typography } from '@mui/material';
+import AddIcon from '@mui/icons-material/Add';
 import { useAuth } from '../auth/authContext';
 import { useCallback, useEffect, useState } from 'react';
 import { getUserDocuments, createDocument, deleteDocument, updateDocument } from './documentService';
@@ -67,7 +67,7 @@ export default function WorkspacePage() {
     const handleDelete = async () => {
         setDocumentToDelete(null);
         await deleteDocument(documentToDelete.id);
-    
+
         setDocuments((current) =>
             current.filter((item) => item.id !== documentToDelete.id)
         );
@@ -85,16 +85,9 @@ export default function WorkspacePage() {
                     My Documents
                 </Typography>
                 <Tooltip title='Add a new document'>
-                    <IconButton size='small' sx={{
-                        bgcolor: 'primary.light',
-                        color: 'primary.contrastText',
-                        '&:hover': {
-                            bgcolor: 'primary.main',
-                        },
-                    }} onClick={requestAddDocument}
-                    >
-                        <AddRoundedIcon />
-                    </IconButton>
+                    <Fab color='primary' size='small' aria-label='add' onClick={requestAddDocument}>
+                        <AddIcon />
+                    </Fab>
                 </Tooltip>
             </Stack>
             <Divider></Divider>
